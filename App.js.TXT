@@ -1,0 +1,414 @@
+import React, { useState } from 'react';
+import { Plane, Hotel, Calendar, Search, User, Briefcase, PlusCircle, MinusCircle, Car, TrainFront, ParkingSquare } from 'lucide-react';
+
+// Main App Component
+function App() {
+  const [activeTab, setActiveTab] = useState('flights');
+  const [currentPage, setCurrentPage] = useState('home');
+  const [searchParams, setSearchParams] = useState({
+    flights: { origin: '', destination: '', departureDate: '', returnDate: '', passengers: 1 },
+    hotels: { location: '', checkIn: '', checkOut: '', rooms: 1, guests: 1 },
+    trains: { origin: '', destination: '', departureDate: '', passengers: 1 },
+    carRentals: { location: '', pickupDate: '', returnDate: '', passengers: 1 },
+    parking: { airport: '', checkIn: '', checkOut: '', parkingType: 'long-term' }
+  });
+  const [selectedBooking, setSelectedBooking] = useState(null);
+
+  // Mock data for search results
+  const mockFlights = [
+    { id: 1, type: 'flight', airline: 'Zenith Air', origin: 'JFK', destination: 'LHR', departure: '08:00', arrival: '18:00', price: 750, duration: '10h 00m' },
+    { id: 2, type: 'flight', airline: 'Globus Sky', origin: 'JFK', destination: 'LHR', departure: '10:30', arrival: '20:30', price: 680, duration: '10h 00m' },
+    { id: 3, type: 'flight', airline: 'Air Voyage', origin: 'JFK', destination: 'LHR', departure: '14:00', arrival: '00:00', price: 820, duration: '10h 00m' },
+  ];
+
+  const mockHotels = [
+    { id: 1, type: 'hotel', name: 'The Grand Hotel', location: 'London', price: 250, rating: 5, description: 'Luxury hotel in the heart of London.' },
+    { id: 2, type: 'hotel', name: 'Riverside Inn', location: 'London', price: 150, rating: 4, description: 'Charming hotel with scenic river views.' },
+    { id: 3, type: 'hotel', name: 'City Center Suites', location: 'London', price: 180, rating: 4, description: 'Modern suites close to public transport.' },
+  ];
+
+  const mockTrains = [
+    { id: 1, type: 'train', operator: 'Rail Express', origin: 'London', destination: 'Paris', departure: '09:00', arrival: '12:30', price: 95, duration: '3h 30m' },
+    { id: 2, type: 'train', operator: 'Euro Rail', origin: 'London', destination: 'Paris', departure: '10:15', arrival: '13:45', price: 110, duration: '3h 30m' },
+  ];
+
+  const mockCarRentals = [
+    { id: 1, type: 'car', company: 'RentalCars.com', model: 'Economy', pricePerDay: 40, features: 'Automatic, 4 seats' },
+    { id: 2, type: 'car', company: 'CarGo Rentals', model: 'Standard', pricePerDay: 60, features: 'GPS, A/C' },
+  ];
+
+  const mockParking = [
+    { id: 1, type: 'parking', name: 'Terminal 5 Long-Term', airport: 'LHR', pricePerDay: 25, shuttle: 'Free shuttle every 15 mins' },
+    { id: 2, type: 'parking', name: 'Economy Parking Lot', airport: 'LHR', pricePerDay: 15, shuttle: 'Shuttle service available' },
+  ];
+
+  // Handlers for form inputs
+  const handleInputChange = (e, category) => {
+    const { name, value } = e.target;
+    setSearchParams(prev => ({
+      ...prev,
+      [category]: { ...prev[category], [name]: value }
+    }));
+  };
+
+  const handleSearch = (e) => {
+    e.preventDefault();
+    // In a real application, this would trigger an API call.
+    // For this prototype, we'll just move to the results page.
+    setCurrentPage('results');
+  };
+
+  const handleBook = (item) => {
+    setSelectedBooking(item);
+    setCurrentPage('booking');
+  };
+
+  // Helper for count controls
+  const updateCount = (category, field, delta) => {
+    setSearchParams(prev => ({
+      ...prev,
+      [category]: {
+        ...prev[category],
+        [field]: Math.max(1, prev[category][field] + delta)
+      }
+    }));
+  };
+
+  const renderForm = () => {
+    switch (activeTab) {
+      case 'flights':
+        return (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="flex flex-col">
+              <label className="text-sm font-medium mb-1">From</label>
+              <input type="text" name="origin" value={searchParams.flights.origin} onChange={(e) => handleInputChange(e, 'flights')} placeholder="e.g., JFK" className="p-3 border rounded-lg focus:ring-2 focus:ring-indigo-500 bg-gray-50 dark:bg-gray-700 border-gray-300 dark:border-gray-600 outline-none" />
+            </div>
+            <div className="flex flex-col">
+              <label className="text-sm font-medium mb-1">To</label>
+              <input type="text" name="destination" value={searchParams.flights.destination} onChange={(e) => handleInputChange(e, 'flights')} placeholder="e.g., LHR" className="p-3 border rounded-lg focus:ring-2 focus:ring-indigo-500 bg-gray-50 dark:bg-gray-700 border-gray-300 dark:border-gray-600 outline-none" />
+            </div>
+            <div className="flex flex-col">
+              <label className="text-sm font-medium mb-1">Departure</label>
+              <input type="date" name="departureDate" value={searchParams.flights.departureDate} onChange={(e) => handleInputChange(e, 'flights')} className="p-3 border rounded-lg focus:ring-2 focus:ring-indigo-500 bg-gray-50 dark:bg-gray-700 border-gray-300 dark:border-gray-600 outline-none" />
+            </div>
+            <div className="flex flex-col">
+              <label className="text-sm font-medium mb-1">Return</label>
+              <input type="date" name="returnDate" value={searchParams.flights.returnDate} onChange={(e) => handleInputChange(e, 'flights')} className="p-3 border rounded-lg focus:ring-2 focus:ring-indigo-500 bg-gray-50 dark:bg-gray-700 border-gray-300 dark:border-gray-600 outline-none" />
+            </div>
+            <div className="flex flex-col">
+              <label className="text-sm font-medium mb-1">Passengers</label>
+              <div className="flex items-center space-x-2 p-3 border rounded-lg bg-gray-50 dark:bg-gray-700 border-gray-300 dark:border-gray-600">
+                <MinusCircle className="cursor-pointer text-gray-500" onClick={() => updateCount('flights', 'passengers', -1)} />
+                <span className="flex-1 text-center font-bold">{searchParams.flights.passengers}</span>
+                <PlusCircle className="cursor-pointer text-gray-500" onClick={() => updateCount('flights', 'passengers', 1)} />
+              </div>
+            </div>
+          </div>
+        );
+      case 'hotels':
+        return (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="flex flex-col">
+              <label className="text-sm font-medium mb-1">Location</label>
+              <input type="text" name="location" value={searchParams.hotels.location} onChange={(e) => handleInputChange(e, 'hotels')} placeholder="e.g., London" className="p-3 border rounded-lg focus:ring-2 focus:ring-indigo-500 bg-gray-50 dark:bg-gray-700 border-gray-300 dark:border-gray-600 outline-none" />
+            </div>
+            <div className="flex flex-col">
+              <label className="text-sm font-medium mb-1">Check-in</label>
+              <input type="date" name="checkIn" value={searchParams.hotels.checkIn} onChange={(e) => handleInputChange(e, 'hotels')} className="p-3 border rounded-lg focus:ring-2 focus:ring-indigo-500 bg-gray-50 dark:bg-gray-700 border-gray-300 dark:border-gray-600 outline-none" />
+            </div>
+            <div className="flex flex-col">
+              <label className="text-sm font-medium mb-1">Check-out</label>
+              <input type="date" name="checkOut" value={searchParams.hotels.checkOut} onChange={(e) => handleInputChange(e, 'hotels')} className="p-3 border rounded-lg focus:ring-2 focus:ring-indigo-500 bg-gray-50 dark:bg-gray-700 border-gray-300 dark:border-gray-600 outline-none" />
+            </div>
+            <div className="flex flex-col">
+              <label className="text-sm font-medium mb-1">Rooms</label>
+              <div className="flex items-center space-x-2 p-3 border rounded-lg bg-gray-50 dark:bg-gray-700 border-gray-300 dark:border-gray-600">
+                <MinusCircle className="cursor-pointer text-gray-500" onClick={() => updateCount('hotels', 'rooms', -1)} />
+                <span className="flex-1 text-center font-bold">{searchParams.hotels.rooms}</span>
+                <PlusCircle className="cursor-pointer text-gray-500" onClick={() => updateCount('hotels', 'rooms', 1)} />
+              </div>
+            </div>
+            <div className="flex flex-col">
+              <label className="text-sm font-medium mb-1">Guests</label>
+              <div className="flex items-center space-x-2 p-3 border rounded-lg bg-gray-50 dark:bg-gray-700 border-gray-300 dark:border-gray-600">
+                <MinusCircle className="cursor-pointer text-gray-500" onClick={() => updateCount('hotels', 'guests', -1)} />
+                <span className="flex-1 text-center font-bold">{searchParams.hotels.guests}</span>
+                <PlusCircle className="cursor-pointer text-gray-500" onClick={() => updateCount('hotels', 'guests', 1)} />
+              </div>
+            </div>
+          </div>
+        );
+      case 'trains':
+        return (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="flex flex-col">
+              <label className="text-sm font-medium mb-1">From</label>
+              <input type="text" name="origin" value={searchParams.trains.origin} onChange={(e) => handleInputChange(e, 'trains')} placeholder="e.g., London" className="p-3 border rounded-lg focus:ring-2 focus:ring-indigo-500 bg-gray-50 dark:bg-gray-700 border-gray-300 dark:border-gray-600 outline-none" />
+            </div>
+            <div className="flex flex-col">
+              <label className="text-sm font-medium mb-1">To</label>
+              <input type="text" name="destination" value={searchParams.trains.destination} onChange={(e) => handleInputChange(e, 'trains')} placeholder="e.g., Paris" className="p-3 border rounded-lg focus:ring-2 focus:ring-indigo-500 bg-gray-50 dark:bg-gray-700 border-gray-300 dark:border-gray-600 outline-none" />
+            </div>
+            <div className="flex flex-col">
+              <label className="text-sm font-medium mb-1">Departure</label>
+              <input type="date" name="departureDate" value={searchParams.trains.departureDate} onChange={(e) => handleInputChange(e, 'trains')} className="p-3 border rounded-lg focus:ring-2 focus:ring-indigo-500 bg-gray-50 dark:bg-gray-700 border-gray-300 dark:border-gray-600 outline-none" />
+            </div>
+            <div className="flex flex-col">
+              <label className="text-sm font-medium mb-1">Passengers</label>
+              <div className="flex items-center space-x-2 p-3 border rounded-lg bg-gray-50 dark:bg-gray-700 border-gray-300 dark:border-gray-600">
+                <MinusCircle className="cursor-pointer text-gray-500" onClick={() => updateCount('trains', 'passengers', -1)} />
+                <span className="flex-1 text-center font-bold">{searchParams.trains.passengers}</span>
+                <PlusCircle className="cursor-pointer text-gray-500" onClick={() => updateCount('trains', 'passengers', 1)} />
+              </div>
+            </div>
+          </div>
+        );
+      case 'carRentals':
+        return (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="flex flex-col">
+              <label className="text-sm font-medium mb-1">Pickup Location</label>
+              <input type="text" name="location" value={searchParams.carRentals.location} onChange={(e) => handleInputChange(e, 'carRentals')} placeholder="e.g., London Heathrow" className="p-3 border rounded-lg focus:ring-2 focus:ring-indigo-500 bg-gray-50 dark:bg-gray-700 border-gray-300 dark:border-gray-600 outline-none" />
+            </div>
+            <div className="flex flex-col">
+              <label className="text-sm font-medium mb-1">Pickup Date</label>
+              <input type="date" name="pickupDate" value={searchParams.carRentals.pickupDate} onChange={(e) => handleInputChange(e, 'carRentals')} className="p-3 border rounded-lg focus:ring-2 focus:ring-indigo-500 bg-gray-50 dark:bg-gray-700 border-gray-300 dark:border-gray-600 outline-none" />
+            </div>
+            <div className="flex flex-col">
+              <label className="text-sm font-medium mb-1">Return Date</label>
+              <input type="date" name="returnDate" value={searchParams.carRentals.returnDate} onChange={(e) => handleInputChange(e, 'carRentals')} className="p-3 border rounded-lg focus:ring-2 focus:ring-indigo-500 bg-gray-50 dark:bg-gray-700 border-gray-300 dark:border-gray-600 outline-none" />
+            </div>
+          </div>
+        );
+      case 'parking':
+        return (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="flex flex-col">
+              <label className="text-sm font-medium mb-1">Airport</label>
+              <input type="text" name="airport" value={searchParams.parking.airport} onChange={(e) => handleInputChange(e, 'parking')} placeholder="e.g., LHR" className="p-3 border rounded-lg focus:ring-2 focus:ring-indigo-500 bg-gray-50 dark:bg-gray-700 border-gray-300 dark:border-gray-600 outline-none" />
+            </div>
+            <div className="flex flex-col">
+              <label className="text-sm font-medium mb-1">Check-in</label>
+              <input type="date" name="checkIn" value={searchParams.parking.checkIn} onChange={(e) => handleInputChange(e, 'parking')} className="p-3 border rounded-lg focus:ring-2 focus:ring-indigo-500 bg-gray-50 dark:bg-gray-700 border-gray-300 dark:border-gray-600 outline-none" />
+            </div>
+            <div className="flex flex-col">
+              <label className="text-sm font-medium mb-1">Check-out</label>
+              <input type="date" name="checkOut" value={searchParams.parking.checkOut} onChange={(e) => handleInputChange(e, 'parking')} className="p-3 border rounded-lg focus:ring-2 focus:ring-indigo-500 bg-gray-50 dark:bg-gray-700 border-gray-300 dark:border-gray-600 outline-none" />
+            </div>
+            <div className="flex flex-col">
+              <label className="text-sm font-medium mb-1">Parking Type</label>
+              <select name="parkingType" value={searchParams.parking.parkingType} onChange={(e) => handleInputChange(e, 'parking')} className="p-3 border rounded-lg focus:ring-2 focus:ring-indigo-500 bg-gray-50 dark:bg-gray-700 border-gray-300 dark:border-gray-600 outline-none">
+                <option value="long-term">Long-Term</option>
+                <option value="short-term">Short-Term</option>
+                <option value="valet">Valet</option>
+              </select>
+            </div>
+          </div>
+        );
+    }
+  };
+
+  // Renders the main content based on the current page state
+  const renderPage = () => {
+    switch (currentPage) {
+      case 'home':
+        return (
+          <div className="flex flex-col items-center justify-center min-h-screen bg-gray-100 dark:bg-gray-900 text-gray-900 dark:text-gray-100">
+            {/* Hero Section */}
+            <div className="relative w-full h-80 lg:h-96">
+              <img
+                src="https://placehold.co/1200x600/525252/FFF?text=Travel+Perk"
+                alt="Travel background"
+                className="w-full h-full object-cover"
+              />
+              <div className="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center">
+                <h1 className="text-4xl lg:text-6xl font-bold text-white text-center drop-shadow-lg">Book Business Travel Made Easy</h1>
+              </div>
+            </div>
+            {/* Search Form Card */}
+            <div className="bg-white dark:bg-gray-800 p-6 lg:p-10 rounded-xl shadow-2xl -mt-20 z-10 w-11/12 max-w-4xl transform transition-all duration-300 hover:scale-105">
+              <div className="flex border-b border-gray-200 dark:border-gray-700 overflow-x-auto">
+                <button onClick={() => setActiveTab('flights')} className={`flex items-center px-6 py-3 font-semibold transition-colors duration-200 rounded-t-lg ${activeTab === 'flights' ? 'bg-indigo-500 text-white' : 'text-gray-500 hover:bg-gray-200 dark:hover:bg-gray-700'}`}><Plane className="mr-2" /> Flights</button>
+                <button onClick={() => setActiveTab('hotels')} className={`flex items-center px-6 py-3 font-semibold transition-colors duration-200 rounded-t-lg ${activeTab === 'hotels' ? 'bg-indigo-500 text-white' : 'text-gray-500 hover:bg-gray-200 dark:hover:bg-gray-700'}`}><Hotel className="mr-2" /> Hotels</button>
+                <button onClick={() => setActiveTab('trains')} className={`flex items-center px-6 py-3 font-semibold transition-colors duration-200 rounded-t-lg ${activeTab === 'trains' ? 'bg-indigo-500 text-white' : 'text-gray-500 hover:bg-gray-200 dark:hover:bg-gray-700'}`}><TrainFront className="mr-2" /> Trains</button>
+                <button onClick={() => setActiveTab('carRentals')} className={`flex items-center px-6 py-3 font-semibold transition-colors duration-200 rounded-t-lg ${activeTab === 'carRentals' ? 'bg-indigo-500 text-white' : 'text-gray-500 hover:bg-gray-200 dark:hover:bg-gray-700'}`}><Car className="mr-2" /> Car Rentals</button>
+                <button onClick={() => setActiveTab('parking')} className={`flex items-center px-6 py-3 font-semibold transition-colors duration-200 rounded-t-lg ${activeTab === 'parking' ? 'bg-indigo-500 text-white' : 'text-gray-500 hover:bg-gray-200 dark:hover:bg-gray-700'}`}><ParkingSquare className="mr-2" /> Parking</button>
+              </div>
+
+              <form onSubmit={handleSearch} className="mt-6 space-y-6">
+                {renderForm()}
+                <div className="flex justify-end">
+                  <button type="submit" className="flex items-center justify-center px-8 py-3 bg-indigo-600 text-white font-bold rounded-full shadow-lg hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all duration-300">
+                    <Search className="mr-2" /> Search
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        );
+      case 'results':
+        const getMockData = () => {
+          switch (activeTab) {
+            case 'flights': return mockFlights;
+            case 'hotels': return mockHotels;
+            case 'trains': return mockTrains;
+            case 'carRentals': return mockCarRentals;
+            case 'parking': return mockParking;
+            default: return [];
+          }
+        };
+        const results = getMockData();
+        return (
+          <div className="flex flex-col items-center min-h-screen bg-gray-100 dark:bg-gray-900 text-gray-900 dark:text-gray-100 p-6">
+            <h2 className="text-3xl font-bold mb-8 text-center mt-10">Search Results</h2>
+            <div className="w-full max-w-4xl space-y-4">
+              {results.length > 0 ? results.map(item => (
+                <div key={item.id} className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg flex flex-col md:flex-row justify-between items-center transform transition-transform duration-200 hover:scale-[1.02]">
+                  <div className="flex-1 text-center md:text-left mb-4 md:mb-0">
+                    <h3 className="text-xl font-semibold">
+                      {item.type === 'flight' && `${item.airline} Flight`}
+                      {item.type === 'hotel' && item.name}
+                      {item.type === 'train' && `${item.operator} Train`}
+                      {item.type === 'car' && `${item.company} - ${item.model}`}
+                      {item.type === 'parking' && item.name}
+                    </h3>
+                    <p className="text-gray-500 dark:text-gray-400">
+                      {item.type === 'flight' && `${item.origin} to ${item.destination}`}
+                      {item.type === 'hotel' && `Location: ${item.location}`}
+                      {item.type === 'train' && `From ${item.origin} to ${item.destination}`}
+                      {item.type === 'car' && `Features: ${item.features}`}
+                      {item.type === 'parking' && `Airport: ${item.airport}`}
+                    </p>
+                    {item.rating && (
+                      <div className="flex items-center justify-center md:justify-start space-x-1 mt-1">
+                        {[...Array(item.rating)].map((_, i) => (
+                          <span key={i} className="text-yellow-400">★</span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                  <div className="flex-1 text-center md:text-right">
+                    <span className="text-3xl font-bold text-indigo-600">${item.price || item.pricePerDay}</span>
+                    <button onClick={() => handleBook(item)} className="block w-full md:w-auto mt-2 px-6 py-2 bg-indigo-600 text-white rounded-full font-semibold hover:bg-indigo-700 transition-colors">Book Now</button>
+                  </div>
+                </div>
+              )) : (
+                <div className="text-center text-gray-500">No results found. Try searching again!</div>
+              )}
+            </div>
+            <button onClick={() => setCurrentPage('home')} className="mt-8 px-6 py-3 bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-white rounded-full font-semibold hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors">
+              Back to Search
+            </button>
+          </div>
+        );
+      case 'booking':
+        if (!selectedBooking) {
+          setCurrentPage('home');
+          return null;
+        }
+        return (
+          <div className="flex flex-col items-center min-h-screen bg-gray-100 dark:bg-gray-900 text-gray-900 dark:text-gray-100 p-6">
+            <div className="w-full max-w-2xl bg-white dark:bg-gray-800 p-8 rounded-xl shadow-lg mt-10">
+              <h2 className="text-3xl font-bold mb-6 text-center">Booking Summary</h2>
+              <div className="border-b border-gray-200 dark:border-gray-700 pb-4 mb-4">
+                <p className="text-gray-500 dark:text-gray-400 mb-1">Booking for:</p>
+                <h3 className="text-xl font-semibold">
+                  {selectedBooking.type === 'flight' && `${selectedBooking.airline} Flight`}
+                  {selectedBooking.type === 'hotel' && selectedBooking.name}
+                  {selectedBooking.type === 'train' && `${selectedBooking.operator} Train`}
+                  {selectedBooking.type === 'car' && `${selectedBooking.company} Car`}
+                  {selectedBooking.type === 'parking' && `${selectedBooking.name} Parking`}
+                </h3>
+              </div>
+              <div className="space-y-4">
+                {selectedBooking.type === 'flight' && (
+                  <>
+                    <p className="flex items-center"><Plane className="mr-2 text-indigo-500" /> <span className="font-semibold">Route:</span> {selectedBooking.origin} to {selectedBooking.destination}</p>
+                    <p className="flex items-center"><Calendar className="mr-2 text-indigo-500" /> <span className="font-semibold">Departure:</span> {searchParams.flights.departureDate}</p>
+                    <p className="flex items-center"><Briefcase className="mr-2 text-indigo-500" /> <span className="font-semibold">Passengers:</span> {searchParams.flights.passengers}</p>
+                  </>
+                )}
+                {selectedBooking.type === 'hotel' && (
+                  <>
+                    <p className="flex items-center"><Hotel className="mr-2 text-indigo-500" /> <span className="font-semibold">Hotel:</span> {selectedBooking.name}</p>
+                    <p className="flex items-center"><Calendar className="mr-2 text-indigo-500" /> <span className="font-semibold">Check-in:</span> {searchParams.hotels.checkIn}</p>
+                    <p className="flex items-center"><Calendar className="mr-2 text-indigo-500" /> <span className="font-semibold">Check-out:</span> {searchParams.hotels.checkOut}</p>
+                    <p className="flex items-center"><User className="mr-2 text-indigo-500" /> <span className="font-semibold">Guests:</span> {searchParams.hotels.guests}</p>
+                  </>
+                )}
+                {selectedBooking.type === 'train' && (
+                  <>
+                    <p className="flex items-center"><TrainFront className="mr-2 text-indigo-500" /> <span className="font-semibold">Route:</span> {selectedBooking.origin} to {selectedBooking.destination}</p>
+                    <p className="flex items-center"><Calendar className="mr-2 text-indigo-500" /> <span className="font-semibold">Departure:</span> {searchParams.trains.departureDate}</p>
+                    <p className="flex items-center"><User className="mr-2 text-indigo-500" /> <span className="font-semibold">Passengers:</span> {searchParams.trains.passengers}</p>
+                  </>
+                )}
+                {selectedBooking.type === 'car' && (
+                  <>
+                    <p className="flex items-center"><Car className="mr-2 text-indigo-500" /> <span className="font-semibold">Company:</span> {selectedBooking.company}</p>
+                    <p className="flex items-center"><Briefcase className="mr-2 text-indigo-500" /> <span className="font-semibold">Model:</span> {selectedBooking.model}</p>
+                    <p className="flex items-center"><Calendar className="mr-2 text-indigo-500" /> <span className="font-semibold">Pickup:</span> {searchParams.carRentals.pickupDate}</p>
+                    <p className="flex items-center"><Calendar className="mr-2 text-indigo-500" /> <span className="font-semibold">Return:</span> {searchParams.carRentals.returnDate}</p>
+                  </>
+                )}
+                {selectedBooking.type === 'parking' && (
+                  <>
+                    <p className="flex items-center"><ParkingSquare className="mr-2 text-indigo-500" /> <span className="font-semibold">Airport:</span> {selectedBooking.airport}</p>
+                    <p className="flex items-center"><Calendar className="mr-2 text-indigo-500" /> <span className="font-semibold">Check-in:</span> {searchParams.parking.checkIn}</p>
+                    <p className="flex items-center"><Calendar className="mr-2 text-indigo-500" /> <span className="font-semibold">Check-out:</span> {searchParams.parking.checkOut}</p>
+                  </>
+                )}
+                <p className="text-2xl font-bold text-indigo-600 mt-6">
+                  Total Price: ${selectedBooking.price || selectedBooking.pricePerDay}
+                </p>
+              </div>
+              <button
+                onClick={() => {
+                  // A simple modal/message box to replace alert()
+                  const message = document.createElement('div');
+                  message.innerHTML = `
+                    <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+                      <div class="bg-white dark:bg-gray-800 p-8 rounded-xl shadow-lg text-center max-w-sm w-full">
+                        <h4 class="text-xl font-bold mb-4">Booking Confirmed!</h4>
+                        <p>Thank you for your booking! This is a mock reservation.</p>
+                        <button class="mt-4 px-6 py-2 bg-indigo-600 text-white rounded-full hover:bg-indigo-700 transition-colors" onclick="this.parentElement.parentElement.remove();">OK</button>
+                      </div>
+                    </div>
+                  `;
+                  document.body.appendChild(message);
+                  setCurrentPage('home');
+                }}
+                className="mt-8 block w-full px-8 py-3 bg-green-600 text-white rounded-full font-bold hover:bg-green-700 transition-colors"
+              >
+                Confirm Booking
+              </button>
+              <button
+                onClick={() => setCurrentPage('results')}
+                className="mt-4 block w-full px-8 py-3 bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-white rounded-full font-semibold hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors"
+              >
+                Go Back
+              </button>
+            </div>
+          </div>
+        );
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-100 dark:bg-gray-900 font-sans">
+      {/* Navbar */}
+      <nav className="bg-white dark:bg-gray-800 shadow-md p-4 flex justify-between items-center">
+        <h1 className="text-2xl font-extrabold text-indigo-600">TravelZenith</h1>
+        <div className="flex items-center space-x-4">
+          <button className="text-gray-600 dark:text-gray-300 hover:text-indigo-600 transition-colors">Flights</button>
+          <button className="text-gray-600 dark:text-gray-300 hover:text-indigo-600 transition-colors">Hotels</button>
+          <button className="text-gray-600 dark:text-gray-300 hover:text-indigo-600 transition-colors">Support</button>
+          <button className="px-4 py-2 bg-indigo-600 text-white rounded-full font-semibold hover:bg-indigo-700 transition-colors">Sign In</button>
+        </div>
+      </nav>
+      {renderPage()}
+    </div>
+  );
+}
+
+export default App;
